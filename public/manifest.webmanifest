@@ -1,0 +1,17 @@
+{
+  "name": "Pips Garten",
+  "short_name": "Pips Garten",
+  "description": "Ein Programmierspiel für Kinder: Programmiere den Garten-Roboter Pip mit Blöcken.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#8fd3ff",
+  "theme_color": "#8fd3ff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

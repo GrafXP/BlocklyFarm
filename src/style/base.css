@@ -1,0 +1,235 @@
+:root {
+  --ink: #33281a;
+  --ink-soft: #6b5a43;
+  --paper: #fbf6ea;
+  --card: #fffdf7;
+  --line: #e4d8bd;
+  --green: #2f9e50;
+  --green-dark: #23803f;
+  --red: #e0453a;
+  --orange: #ec7426;
+  --sky-top: #8fd3ff;
+  --sky-bottom: #e6f6ff;
+  --radius: 16px;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  /* Kein Zoomen durch Doppeltippen oder Pinch auf Knöpfen und Text (main.js
+     macht den Rest); Blockly und das Feld regeln Berührungen selbst. */
+  touch-action: pan-x pan-y;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.4 var(--font);
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+#view {
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.big-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0.5rem 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 var(--green-dark), 0 8px 18px rgb(0 0 0 / 0.15);
+  transition: transform 0.08s;
+}
+
+.big-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--green-dark);
+}
+
+.big-button.secondary {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--line);
+  font-size: 1.15rem;
+}
+
+.big-button.danger {
+  background: var(--red);
+  box-shadow: 0 5px 0 #b3322a;
+  font-size: 1.15rem;
+}
+
+.text-button {
+  margin-top: 1.2rem;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  font-size: 1rem;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+
+/* --- Das Titelbild ------------------------------------------------------- */
+
+.home {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: radial-gradient(circle at calc(100% - 90px) 90px, #ffe27a 0 44px, #fff3bf 0 58px, transparent 0), linear-gradient(180deg, var(--sky-top) 0, var(--sky-bottom) 70%);
+}
+
+.home-ground {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -38vh;
+  height: 60vh;
+  border-radius: 50%;
+  background: #8fd16b;
+  box-shadow: inset 0 18px 0 #a5df80;
+}
+
+.cloud {
+  position: absolute;
+  width: 180px;
+  height: 56px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0.9;
+  animation: drift 60s linear infinite;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  width: 80px;
+  height: 80px;
+  left: 28px;
+  top: -40px;
+}
+
+.cloud::after {
+  width: 64px;
+  height: 64px;
+  left: 90px;
+  top: -26px;
+}
+
+.cloud.c1 {
+  top: 14%;
+  left: -200px;
+}
+
+.cloud.c2 {
+  top: 30%;
+  left: -200px;
+  transform: scale(0.7);
+  animation-duration: 85s;
+  animation-delay: -40s;
+}
+
+@keyframes drift {
+  to {
+    translate: calc(100vw + 400px) 0;
+  }
+}
+
+.home-card {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 34rem;
+}
+
+.home-pip {
+  width: 160px;
+  height: 160px;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.18));
+  animation: hop 2.4s ease-in-out infinite;
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-10px) rotate(-3deg);
+  }
+}
+
+.home h1 {
+  margin: 0.4rem 0 0.2rem;
+  font-size: clamp(2.6rem, 7vw, 4.2rem);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 4px 0 #2f9e50, 0 8px 18px rgb(0 0 0 / 0.2);
+  letter-spacing: 0.02em;
+}
+
+.home-sub {
+  margin: 0.8rem 0 1.6rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #24415a;
+}
+
+.home-progress {
+  margin: 1rem 0 0;
+  font-weight: 700;
+  color: #24415a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .home-pip {
+    animation: none;
+  }
+}

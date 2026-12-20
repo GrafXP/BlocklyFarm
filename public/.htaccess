@@ -1,0 +1,28 @@
+# Apache-Einstellungen für das gebaute Spiel (Vite kopiert diese Datei bei jedem
+# Build nach dist/). Das Spiel hat nur eine Seite und relative Pfade, also darf
+# dist/ in jedem Ordner liegen.
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+AddType image/vnd.microsoft.icon .cur
+AddType image/svg+xml .svg
+AddType audio/mpeg .mp3
+AddType application/manifest+json .webmanifest
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set X-Frame-Options "DENY"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    # Blockly setzt sein CSS zur Laufzeit ein, daher style-src 'unsafe-inline'.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+    # Dateien unter assets/ haben einen Hash im Namen und ändern sich nie; alles
+    # andere wird bei jedem Besuch geprüft, damit ein neuer Build ankommt.
+    Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#/assets/#"
+    Header always set Cache-Control "no-cache" "expr=%{REQUEST_URI} !~ m#/assets/#"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
