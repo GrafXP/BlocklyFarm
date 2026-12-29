@@ -169,6 +169,21 @@ test("a save round-trips through JSON; damaged saves fall back safely", () => {
   assert.equal(odd.robot.x, 0);
 });
 
+test("a save with a broken field or another version keeps everything else", () => {
+  const farm = makeFarm({ unlocked: ["repeat"], resources: { hay: 20 } });
+  assert.ok(farm.buy("field4"));
+  const save = JSON.parse(JSON.stringify(farm));
+  const hay = save.resources.hay;
+  for (const damage of [{ tiles: null }, { tiles: [1, 2] }, { size: 99, tiles: null }, { version: SAVE_VERSION + 1 }, { version: undefined }]) {
+    const s = sanitize({ ...save, ...damage, tasksDone: ["buyRepeat"] }, seeded(2));
+    assert.deepEqual(s.unlocked, ["repeat", "field4"]);
+    assert.equal(s.resources.hay, hay);
+    assert.deepEqual(s.tasksDone, ["buyRepeat"]);
+    assert.equal(s.size, 4);
+    assert.equal(s.tiles.length, 16);
+  }
+});
+
 test("stopping mid-action cancels it: nothing happens", async () => {
   const { Runner } = await import("../src/game/runner.js");
   const { compile } = await import("../src/game/compiler.js");

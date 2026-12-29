@@ -6,7 +6,7 @@ import { setCropSource } from "../blockly/blocks.js";
 import { categoriesOf, makeToolbox } from "../blockly/toolbox.js";
 import { Blockly, createEditor } from "../blockly/workspace.js";
 import { FarmView } from "../render/view.js";
-import { loadLocal, saveLocal } from "../storage.js";
+import { claimSave, keepForever, loadLocal, saveLocal } from "../storage.js";
 import { confetti } from "./confetti.js";
 import { esc, isDev } from "./dom.js";
 import { isMuted, setMuted, sfx, unlock as unlockAudio } from "./sound.js";
@@ -22,6 +22,8 @@ const SPEEDS = [
 ];
 
 export function game(root, { onHome }) {
+  const isMine = claimSave();
+  keepForever();
   const farm = Farm.load(loadLocal("farm"));
   setCropSource(() => farm.crops());
   const runner = new Runner(farm);
@@ -88,7 +90,7 @@ export function game(root, { onHome }) {
       if (runner.running) els.changed.hidden = false;
     },
   });
-  const saveProgram = () => saveLocal("program", editor.save());
+  const saveProgram = () => isMine() && saveLocal("program", editor.save());
 
   // --- Feld ------------------------------------------------------------------
 
@@ -310,7 +312,7 @@ export function game(root, { onHome }) {
 
   // --- Knöpfe ----------------------------------------------------------------
 
-  root.addEventListener("click", (e) => {
+  const onClick = (e) => {
     const button = e.target.closest("[data-act]");
     if (!button) return;
     unlockAudio();
@@ -353,17 +355,21 @@ export function game(root, { onHome }) {
         onHome();
         break;
     }
-  });
+  };
+  root.addEventListener("click", onClick);
 
   // --- Speichern ---------------------------------------------------------------
 
-  const saveFarm = () => saveLocal("farm", farm.toJSON());
+  const saveFarm = () => isMine() && saveLocal("farm", farm.toJSON());
   const saveAll = () => {
     saveFarm();
     saveProgram();
   };
-  const saveInterval = setInterval(saveFarm, 3000);
-  const onHide = () => document.visibilityState === "hidden" && saveAll();
+  // Wird inzwischen in einem anderen Tab gespielt, ist der Garten hier veraltet:
+  // zurück zum Titelbild. „Weiterspielen“ holt von dort den neuen Stand.
+  const saveOrLeave = () => (isMine() ? saveFarm() : onHome());
+  const saveInterval = setInterval(saveOrLeave, 3000);
+  const onHide = () => (document.visibilityState === "hidden" ? saveAll() : saveOrLeave());
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", saveAll);
 
@@ -413,6 +419,7 @@ export function game(root, { onHome }) {
     clearInterval(saveInterval);
     clearTimeout(saveTimer);
     saveAll();
+    root.removeEventListener("click", onClick);
     document.removeEventListener("visibilitychange", onHide);
     window.removeEventListener("pagehide", saveAll);
     editor.dispose();

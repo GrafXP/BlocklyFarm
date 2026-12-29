@@ -392,12 +392,16 @@ function bump(counts, id, n) {
   counts[id] = (counts[id] ?? 0) + n;
 }
 
-// Ein gespeicherter Stand, so weit lesbar; was fehlt oder kaputt ist, kommt
-// vom neuen Spiel. Ein Stand, der gar nicht passt, gibt ein neues Spiel.
+// Ein gespeicherter Stand, so weit lesbar; nur was fehlt oder kaputt ist, kommt
+// vom neuen Spiel. Ein kaputtes Feld kostet also nie die Vorräte, Erfindungen
+// oder Aufgaben. Auch ein Stand mit anderer Version wird gelesen, nie verworfen:
+// Ändert sich das Format, muss er hier umgewandelt werden.
 export function sanitize(json, rng = Math.random) {
   const fresh = newState(rng);
-  if (!json || typeof json !== "object" || json.version !== SAVE_VERSION) return fresh;
-  const size = Number.isInteger(json.size) && json.size >= START_SIZE && json.size <= MAX_SIZE ? json.size : fresh.size;
+  if (!json || typeof json !== "object") return fresh;
+  const unlocked = Array.isArray(json.unlocked) ? json.unlocked.filter((id) => UNLOCK[id]) : [];
+  const bought = Math.max(START_SIZE, ...unlocked.map((id) => UNLOCK[id].field ?? 0));
+  const size = Number.isInteger(json.size) && json.size >= START_SIZE && json.size <= MAX_SIZE ? json.size : bought;
   const tiles =
     Array.isArray(json.tiles) && json.tiles.length === size * size
       ? json.tiles.map((t) => ({
@@ -405,11 +409,9 @@ export function sanitize(json, rng = Math.random) {
           wet: Math.max(0, Math.min(1, Number(t?.wet) || 0)),
           crop: t?.crop && CROPS[t.crop.kind] ? { kind: t.crop.kind, growth: Math.max(0, Math.min(1, Number(t.crop.growth) || 0)) } : null,
         }))
-      : null;
-  if (!tiles) return fresh;
+      : Array.from({ length: size * size }, () => grassTile(rng()));
   const resources = emptyCounts();
   for (const id of Object.keys(resources)) resources[id] = Math.max(0, Math.floor(Number(json.resources?.[id]) || 0));
-  const unlocked = Array.isArray(json.unlocked) ? json.unlocked.filter((id) => UNLOCK[id]) : [];
   const rx = Number(json.robot?.x);
   const ry = Number(json.robot?.y);
   return {

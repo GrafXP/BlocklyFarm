@@ -114,6 +114,44 @@ test("the garden and the program are still there after reloading", async ({ page
   expect(state).toEqual({ hay: 25, repeat: true, blocks: ["farm_move", "farm_start"] });
 });
 
+test("an old tab never overwrites the newer garden, and goes back to the title page", async ({ page, context }) => {
+  await play(page);
+  await page.evaluate(() => window.game.give({ hay: 5 }));
+  const newer = await context.newPage();
+  await play(newer);
+  await newer.evaluate(() => window.game.give({ hay: 900 }));
+  await press(newer, newer.getByRole("button", { name: "Zum Titelbild" })); // speichert
+  await expect(page.getByRole("button", { name: "▶ Weiterspielen" })).toBeVisible();
+  await newer.close();
+  await play(page);
+  expect(await hay(page)).toBeGreaterThanOrEqual(900);
+});
+
+test("after a visit to the title page, a tap counts once", async ({ page }) => {
+  await play(page);
+  await press(page, page.getByRole("button", { name: "Zum Titelbild" }));
+  await press(page, page.getByRole("button", { name: "▶ Weiterspielen" }));
+  const sound = page.getByRole("button", { name: "Ton an oder aus" });
+  await expect(sound).toHaveText("🔊");
+  await press(page, sound);
+  await expect(sound).toHaveText("🔇");
+});
+
+test("without storage the title page says so, and the game still runs", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("denied", "SecurityError");
+      },
+    }),
+  );
+  await page.goto("/");
+  await expect(page.getByText("Dieser Browser speichert nichts")).toBeVisible();
+  await play(page);
+  await page.waitForTimeout(3500); // länger als der Speichertakt: das Spiel bleibt offen
+  await expect(page.locator(".blocklyToolbox")).toBeVisible();
+});
+
 test("Neu anfangen asks first, then starts a fresh garden", async ({ page }) => {
   await play(page);
   await page.evaluate(() => window.game.give({ hay: 50 }));

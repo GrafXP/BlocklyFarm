@@ -1,14 +1,21 @@
 import { TASKS } from "../game/content.js";
-import { forgetAll, hasSave, loadLocal } from "../storage.js";
+import { canSave, forgetAll, hasSave, loadLocal } from "../storage.js";
 import { unlock as unlockAudio } from "./sound.js";
 
 // Das Titelbild: Pip, ein großer Knopf zum Spielen, und „Neu anfangen“ für das
 // nächste Kind (mit Nachfrage).
 
 export function home(root, { onPlay }) {
-  const saved = hasSave();
-  const done = loadLocal("farm")?.tasksDone?.length ?? 0;
-  root.innerHTML = `
+  let shown = "";
+  let layer = null;
+
+  function draw() {
+    const saved = hasSave();
+    const done = loadLocal("farm")?.tasksDone?.length ?? 0;
+    const key = `${saved}:${done}`;
+    if (key === shown) return;
+    shown = key;
+    root.innerHTML = `
     <div class="home">
       <div class="cloud c1"></div><div class="cloud c2"></div>
       <div class="home-card">
@@ -18,12 +25,21 @@ export function home(root, { onPlay }) {
         <button class="big-button" data-act="play">${saved ? "▶ Weiterspielen" : "▶ Spielen"}</button>
         ${saved ? `<p class="home-progress">⭐ ${done} von ${TASKS.length} Aufgaben geschafft</p>` : ""}
         ${saved ? `<button class="text-button" data-act="reset">Neu anfangen …</button>` : ""}
+        ${canSave() ? "" : `<p class="home-warning">⚠️ Dieser Browser speichert nichts. Dein Garten ist weg, wenn du das Spiel schließt.</p>`}
       </div>
       <div class="home-ground"></div>
       <div class="modal-layer" hidden></div>
     </div>`;
+    layer = root.querySelector(".modal-layer");
+  }
+  draw();
 
-  const layer = root.querySelector(".modal-layer");
+  // Spielt jemand in einem anderen Tab, zeigt auch dieses Titelbild den neuen
+  // Stand – außer es fragt gerade, ob wirklich neu angefangen werden soll.
+  const refresh = () => layer.hidden && draw();
+  window.addEventListener("storage", refresh);
+  document.addEventListener("visibilitychange", refresh);
+
   const onClick = (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (!act) return;
@@ -51,5 +67,9 @@ export function home(root, { onPlay }) {
     }
   };
   root.addEventListener("click", onClick);
-  return () => root.removeEventListener("click", onClick);
+  return () => {
+    root.removeEventListener("click", onClick);
+    window.removeEventListener("storage", refresh);
+    document.removeEventListener("visibilitychange", refresh);
+  };
 }

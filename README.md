@@ -13,7 +13,13 @@ The game is one static page. Pick one:
 
 Then in Safari: *Share → Add to Home Screen*. It opens full screen with Pip's icon, and Safari doesn't clear a home-screen app's storage after a week without visits.
 
-Progress is saved in the browser (`localStorage`, under `pips-garten:`), per address: the same iPad on a different address (a new IP, another port) starts a fresh garden. A fixed address, such as the web server, keeps it. *Neu anfangen …* on the title page wipes it for the next child (it asks first).
+Progress is saved in the browser (`localStorage`, under `pips-garten:`) every 3 seconds and when the game is left. Nothing in the game deletes it except *Neu anfangen …* on the title page (it asks first). What the browser keeps apart:
+
+- **Each address has its own garden:** a new IP, another port, or `http` instead of `https` starts a fresh one. A fixed address, such as the web server, keeps it.
+- **Safari and the home-screen icon have separate gardens** on the iPad. Pick one way to open the game, best the icon.
+- **A private tab forgets everything** when it is closed.
+
+With the game open in several tabs, the one that started playing last owns the garden. The older tab stops saving and goes back to the title page, so it can't overwrite newer progress.
 
 ## The game
 
