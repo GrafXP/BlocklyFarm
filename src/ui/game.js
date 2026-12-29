@@ -15,11 +15,17 @@ import { isMuted, setMuted, sfx, unlock as unlockAudio } from "./sound.js";
 // mit der Aufgabe darüber und Los/Stopp darunter; oben die Vorräte und die
 // Werkstatt. Auf einem iPad im Hochformat steht das Feld oben.
 
+// Das Tempo. Alles über 1× muss man erst in der Werkstatt kaufen (`tempo`).
 const SPEEDS = [
-  { value: 0.5, label: "🐢 Langsam" },
-  { value: 1, label: "🚶 Normal" },
-  { value: 2, label: "🐇 Schnell" },
+  { value: 0.5, label: "🐢 0,5×" },
+  { value: 1, label: "🚶 1×" },
+  { value: 2, label: "🐇 2×" },
+  { value: 4, label: "🐎 4×" },
+  { value: 8, label: "🐆 8×" },
 ];
+// So viel Spielzeit (Sekunden) rechnet die Farm höchstens auf einmal. Bei 8×
+// steckt in einem Bild mehr; dann in Scheiben, damit Pflanzen und Pip im Takt bleiben.
+const MAX_SLICE = 0.1;
 
 export function game(root, { onHome }) {
   const isMine = claimSave();
@@ -27,8 +33,9 @@ export function game(root, { onHome }) {
   const farm = Farm.load(loadLocal("farm"));
   setCropSource(() => farm.crops());
   const runner = new Runner(farm);
-  let speed = SPEEDS.findIndex((s) => s.value === loadLocal("speed", 1));
-  if (speed < 0) speed = 1;
+  let speed = loadLocal("speed", 1);
+  if (!SPEEDS.some((s) => s.value === speed)) speed = 1;
+  speed = Math.min(speed, farm.maxTempo()); // in einem neuen Garten ist es noch nicht gekauft
 
   root.innerHTML = `
     <div class="game">
@@ -57,7 +64,7 @@ export function game(root, { onHome }) {
           <div class="field-host"></div>
           <div class="run-bar">
             <button class="run-button" data-act="run"></button>
-            <button class="speed-button" data-act="speed"></button>
+            <select class="speed-select" aria-label="Tempo"></select>
           </div>
         </section>
       </div>
@@ -71,7 +78,7 @@ export function game(root, { onHome }) {
     badge: $(".badge"),
     sound: $('[data-act="sound"]'),
     run: $(".run-button"),
-    speed: $(".speed-button"),
+    speed: $(".speed-select"),
     task: $(".task-card"),
     modal: $(".modal-layer"),
     toasts: $(".toasts"),
@@ -126,8 +133,22 @@ export function game(root, { onHome }) {
   function drawRun() {
     els.run.textContent = runner.running ? "⏹ Stopp" : "▶ Los!";
     els.run.classList.toggle("is-running", runner.running);
-    els.speed.textContent = SPEEDS[speed].label;
   }
+
+  // Was noch nicht gekauft ist, steht mit 🔒 da: So sieht man, dass es das gibt.
+  function drawSpeed() {
+    const max = farm.maxTempo();
+    els.speed.innerHTML = SPEEDS.map((s) => (s.value <= max ? `<option value="${s.value}">${s.label}</option>` : `<option value="${s.value}" disabled>🔒 ${s.value}×</option>`)).join("");
+    els.speed.value = speed;
+  }
+
+  function setSpeed(value) {
+    speed = value;
+    saveLocal("speed", speed);
+    drawSpeed();
+  }
+
+  els.speed.addEventListener("change", () => setSpeed(Number(els.speed.value)));
 
   function start() {
     unlockAudio();
@@ -226,6 +247,7 @@ export function game(root, { onHome }) {
     editor.setToolbox(makeToolbox(farm.blocks(), farm.crops()));
     const cats = categoriesOf([...added, ...(u.crops ? ["farm_plant"] : [])]);
     editor.markNew(cats);
+    if (u.tempo) setSpeed(u.tempo); // gleich ausprobieren
     saveFarm();
     shown = "";
     drawResources();
@@ -235,7 +257,8 @@ export function game(root, { onHome }) {
       return;
     }
     drawShop();
-    toast(`${u.emoji} <b>${esc(u.name)}</b> ist fertig!${cats.length ? " Schau im Werkzeugkasten nach ✨" : ""}`);
+    const where = u.tempo ? ` Das Tempo steht jetzt auf ${u.tempo}×.` : cats.length ? " Schau im Werkzeugkasten nach ✨" : "";
+    toast(`${u.emoji} <b>${esc(u.name)}</b> ist fertig!${where}`);
   }
 
   function festival() {
@@ -320,11 +343,6 @@ export function game(root, { onHome }) {
       case "run":
         runner.running ? stop() : start();
         break;
-      case "speed":
-        speed = (speed + 1) % SPEEDS.length;
-        saveLocal("speed", SPEEDS[speed].value);
-        drawRun();
-        break;
       case "shop":
         drawShop();
         break;
@@ -379,9 +397,11 @@ export function game(root, { onHome }) {
   let frame = 0;
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    // Solange die Werkstatt (oder das Erntefest) offen ist, steht die Zeit still:
+    // Pip und die Pflanzen warten. Gekauft und gezeichnet wird trotzdem.
+    const dt = els.modal.hidden ? Math.min(0.1, Math.max(0, (now - last) / 1000)) : 0;
     last = now;
-    runner.update(dt * SPEEDS[speed].value);
+    for (let left = dt * speed; left > 0; left -= MAX_SLICE) runner.update(Math.min(left, MAX_SLICE));
     for (const e of farm.takeEvents()) handle(e);
     farm.checkTasks();
     for (const e of farm.takeEvents()) handle(e);
@@ -392,6 +412,7 @@ export function game(root, { onHome }) {
 
   drawSound();
   drawRun();
+  drawSpeed();
   drawTask();
   drawResources();
   frame = requestAnimationFrame(tick);

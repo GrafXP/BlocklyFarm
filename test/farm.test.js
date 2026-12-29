@@ -205,3 +205,10 @@ test("the result doesn't depend on the frame rate", () => {
   run(b, json, 20, 1 / 7);
   assert.ok(Math.abs(a.resources.hay - b.resources.hay) <= 1, `${a.resources.hay} vs ${b.resources.hay}`);
 });
+
+test("the fastest tempo allowed is the best one bought; wheels don't count", () => {
+  assert.equal(makeFarm().maxTempo(), 1);
+  assert.equal(makeFarm({ unlocked: ["repeat", "speed1", "speed2"] }).maxTempo(), 1);
+  assert.equal(makeFarm({ unlocked: ["speed1", "tempo2"] }).maxTempo(), 2);
+  assert.equal(makeFarm({ unlocked: ["tempo2", "tempo4", "tempo8"] }).maxTempo(), 8);
+});

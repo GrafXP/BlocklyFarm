@@ -58,3 +58,21 @@ test("tasks have unique ids and German texts", () => {
   assert.equal(new Set(TASKS.map((t) => t.id)).size, TASKS.length);
   for (const t of TASKS) for (const k of ["title", "text", "hint"]) assert.ok(typeof t[k] === "string" && t[k].length > 3, `${t.id}.${k}`);
 });
+
+test("each tempo needs the one before it and the matching wheels", () => {
+  const tempos = UNLOCKS.filter((u) => u.tempo);
+  assert.deepEqual(tempos.map((u) => u.tempo), [2, 4, 8]);
+  tempos.forEach((u, i) => {
+    assert.ok(u.requires.some((r) => UNLOCK[r].speed === i + 1), `${u.id}: wheels`);
+    if (i) assert.ok(u.requires.includes(tempos[i - 1].id), `${u.id}: tempo before`);
+  });
+});
+
+test("a tempo never costs something you can't earn yet when it appears", () => {
+  const before = (id) => new Set([id, ...UNLOCK[id].requires.flatMap((r) => [...before(r)])]);
+  for (const u of UNLOCKS.filter((u) => u.tempo)) {
+    const crops = [...before(u.id)].flatMap((id) => UNLOCK[id].crops ?? []);
+    const earned = new Set(["hay", ...crops.flatMap((c) => Object.keys(CROPS[c].yields))]);
+    for (const id of Object.keys(u.cost)) assert.ok(earned.has(id), `${u.id} costs ${id}`);
+  }
+});

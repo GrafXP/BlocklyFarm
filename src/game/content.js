@@ -32,7 +32,9 @@ export const CROP_ORDER = ["grass", "tree", "carrot", "strawberry", "mushroom"];
 // kauft. `requires`: was man vorher haben muss, damit sie überhaupt erscheint.
 // `blocks`: welche Blöcke dazukommen (src/blockly/toolbox.js). `crops`: welche
 // Pflanzen man nun pflanzen kann. `field`: neue Feldgröße. `speed`: Stufe der
-// Räder. `hat`: nur zum Anschauen. `final`: das große Ziel.
+// Räder (nur Pip wird schneller). `tempo`: so schnell darf die ganze Zeit laufen,
+// Pip und Pflanzen; jede Stufe braucht die passenden Räder. `hat`: nur zum
+// Anschauen. `final`: das große Ziel.
 export const UNLOCKS = [
   {
     id: "repeat",
@@ -99,6 +101,15 @@ export const UNLOCKS = [
     blocks: ["controls_if", "farm_can_harvest"],
   },
   {
+    id: "tempo2",
+    emoji: "🐇",
+    name: "Hasen-Tempo",
+    text: "Alles geht doppelt so schnell, Pip und die Pflanzen! Das Tempo stellst du neben ▶ Los! ein.",
+    cost: { hay: 120, wood: 50 },
+    requires: ["speed1"],
+    tempo: 2,
+  },
+  {
     id: "field5",
     emoji: "🟩",
     name: "Noch größeres Feld",
@@ -154,6 +165,15 @@ export const UNLOCKS = [
     speed: 2,
   },
   {
+    id: "tempo4",
+    emoji: "🐎",
+    name: "Pferde-Tempo",
+    text: "Im Galopp: Alles geht viermal so schnell.",
+    cost: { hay: 400, wood: 350, carrot: 250 },
+    requires: ["tempo2", "speed2"],
+    tempo: 4,
+  },
+  {
     id: "field6",
     emoji: "🟩",
     name: "Riesenfeld",
@@ -206,6 +226,15 @@ export const UNLOCKS = [
     cost: { wood: 800, strawberry: 400, mushroom: 150 },
     requires: ["speed2", "mushrooms"],
     speed: 3,
+  },
+  {
+    id: "tempo8",
+    emoji: "🐆",
+    name: "Geparden-Tempo",
+    text: "Schneller geht es nicht: Alles läuft achtmal so schnell!",
+    cost: { hay: 500, wood: 800, carrot: 500, strawberry: 400, mushroom: 150 },
+    requires: ["tempo4", "speed3"],
+    tempo: 8,
   },
   {
     id: "field8",

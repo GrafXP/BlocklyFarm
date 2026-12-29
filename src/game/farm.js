@@ -123,6 +123,11 @@ export class Farm {
     return level;
   }
 
+  // Das schnellste Tempo, das man einstellen darf. Langsamer geht immer.
+  maxTempo() {
+    return Math.max(1, ...this.s.unlocked.map((id) => UNLOCK[id]?.tempo ?? 1));
+  }
+
   duration(kind) {
     return DURATION[kind] / SPEED[this.speedLevel()];
   }

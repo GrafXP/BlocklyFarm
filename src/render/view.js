@@ -11,6 +11,8 @@ import { M, makeCrop, makeRobot, makeSurroundings, makeTile, showGrowth } from "
 
 const FACING = { down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 };
 const PITCH = (52 * Math.PI) / 180;
+// Mehr Funken auf einmal gibt es nicht; bei 8× würden es sonst Hunderte.
+const MAX_PARTICLES = 200;
 
 export class FarmView {
   constructor(host, farm) {
@@ -337,6 +339,7 @@ export class FarmView {
   }
 
   burst(x, y, colour, count, power = 1) {
+    if (this.particles.length >= MAX_PARTICLES) return;
     const at = this.at(x, y);
     const material = this.particleMaterial(colour);
     for (let i = 0; i < count; i++) {
@@ -357,6 +360,7 @@ export class FarmView {
   }
 
   rain(x, y) {
+    if (this.particles.length >= MAX_PARTICLES) return;
     const at = this.at(x, y);
     const material = this.particleMaterial("#5fb4ff");
     for (let i = 0; i < 18; i++) {

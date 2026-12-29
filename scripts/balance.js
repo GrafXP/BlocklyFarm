@@ -1,6 +1,8 @@
 // Wie lange dauert das Spiel? Spielt die Werkstatt der Reihe nach durch, mit
 // Programmen, wie sie ein Kind auf der jeweiligen Stufe schreiben könnte, und
 // sagt, nach wie vielen Minuten Spielzeit (Tempo 1×) jede Erfindung gekauft ist.
+// „Echt“ sind die Minuten auf der Uhr, wenn das Kind immer das schnellste Tempo
+// einstellt, das es schon gekauft hat.
 //
 //   npm run balance
 //
@@ -37,7 +39,8 @@ function tile(farm, crop) {
   const harvest = ifs ? [B.ifThen(B.ready(), [B.harvest()])] : [B.harvest()];
   switch (crop) {
     case "grass":
-      return harvest;
+      // Auf Erde sprießt kein Gras von selbst; dort muss Pip es pflanzen.
+      return eyes ? [...harvest, B.ifThen(B.grows("nothing"), [B.plant("grass")])] : harvest;
     case "tree":
     case "mushroom":
       return [...harvest, eyes ? B.ifThen(B.grows("nothing"), [B.plant(crop)]) : B.plant(crop)];
@@ -68,6 +71,7 @@ function program(farm) {
 const farm = new Farm(newState(rng), rng);
 const runner = new Runner(farm);
 let t = 0;
+let real = 0;
 let pause = 0;
 let look = 0;
 let last = 0;
@@ -84,13 +88,14 @@ while (order.length && t < 4 * 3600) {
   }
   runner.update(DT);
   t += DT;
+  real += DT / farm.maxTempo();
   look += DT;
   if (look >= LOOK || !runner.running) {
     look = 0;
     while (order.length && farm.buy(order[0])) {
       const id = order.shift();
       const u = UNLOCKS.find((x) => x.id === id);
-      rows_.push({ id, minute: (t / 60).toFixed(1), step: ((t - last) / 60).toFixed(1), cost: amountText(u.cost) });
+      rows_.push({ id, minute: (t / 60).toFixed(1), real: (real / 60).toFixed(1), step: ((t - last) / 60).toFixed(1), cost: amountText(u.cost) });
       last = t;
       // Ein neues Programm mit dem, was es jetzt gibt.
       if (runner.running) runner.start(program(farm));
@@ -98,7 +103,7 @@ while (order.length && t < 4 * 3600) {
   }
 }
 
-console.log("Erfindung        Minute   +Min   Kosten");
-for (const r of rows_) console.log(`${r.id.padEnd(16)} ${r.minute.padStart(6)} ${r.step.padStart(6)}   ${r.cost}`);
+console.log("Erfindung        Minute   +Min   Echt   Kosten");
+for (const r of rows_) console.log(`${r.id.padEnd(16)} ${r.minute.padStart(6)} ${r.step.padStart(6)} ${r.real.padStart(6)}   ${r.cost}`);
 if (order.length) console.log(`\nNicht geschafft in 4 Stunden: ${order.join(", ")}`);
 console.log("\nVorrat am Ende:", farm.resources);

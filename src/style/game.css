@@ -303,15 +303,23 @@
   transform: translateY(3px);
 }
 
-.speed-button {
+.speed-select {
   min-height: 52px;
-  padding: 0 16px;
+  padding: 0 38px 0 16px;
   border: 2px solid var(--line);
   border-radius: 999px;
-  background: #fff;
+  appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 15px center / 12px 8px;
+  color: inherit;
+  font: inherit;
   font-weight: 700;
-  font-size: 1.05rem;
-  white-space: nowrap;
+  font-size: 1.05rem; /* unter 16px zoomt Safari beim Antippen */
+  cursor: pointer;
+}
+
+.speed-select:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
 }
 
 /* Über dem Feld: Spalten- und Reihennummern, Sprechblase, schwebende Ernte. */

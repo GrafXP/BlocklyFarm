@@ -31,6 +31,7 @@ With the game open in several tabs, the one that started playing last owns the g
 | 👒 Strohhut | just looks nice |
 | ♾️ Für immer | `wiederhole für immer` |
 | ⚡ Turbo-Räder | Pip gets faster (three levels) |
+| 🐇 Hasen-Tempo | 2× in the speed menu: all of time runs faster, Pip and the plants (later 🐎 4×, 🐆 8×) |
 | ❓ Wenn … dann | `wenn`, `ist reif?` |
 | 🥕 Karotten | `grabe um`; carrots need soil |
 | 🔍 Gute Augen | `hier wächst …?`, `Boden ist …?`, `sonst`, `nicht`, `und`/`oder`, `wiederhole solange/bis` |
@@ -42,9 +43,9 @@ With the game open in several tabs, the one that started playing last owns the g
 | 🧩 Eigene Blöcke | procedures (with inputs) |
 | 🏆 Großes Erntefest | the final goal, with a celebration |
 
-21 tasks (*Aufgaben*) guide the way, each with a hint (💡 Tipp) and a small reward. Pip moves on a wrap-around field, which makes loops pleasant. Mistakes never punish: harvesting something unripe or planting in the wrong place makes Pip say why in a speech bubble, and nothing is lost. Tapping a field shows what grows there and why it might not be growing.
+21 tasks (*Aufgaben*) guide the way, each with a hint (💡 Tipp) and a small reward. Pip moves on a wrap-around field, which makes loops pleasant. Mistakes never punish: harvesting something unripe or planting in the wrong place makes Pip say why in a speech bubble, and nothing is lost. Tapping a field shows what grows there and why it might not be growing. While the Werkstatt is open, the garden pauses.
 
-The economy is tuned with `npm run balance`. It plays the whole tree with the kind of programs a child writes at each stage, at 1× speed. An efficient player reaches the Erntefest after about 2 hours; children who spend time writing and debugging programs take several times longer. The speed button offers ½×, 1× and 2×; faster would skip the game.
+The economy is tuned with `npm run balance`. It plays the whole tree with the kind of programs a child writes at each stage, at 1× speed. An efficient player reaches the Erntefest after about 2 hours; children who spend time writing and debugging programs take several times longer. The speed menu starts with 0.5× and 1×. 2×, 4× and 8× are upgrades, and each needs the matching wheels (⚡ Turbo-Räder, ⚡ Super-Räder, 🚀 Raketen-Räder). The *Echt* column shows the minutes on the clock for a player who always picks the fastest speed: about 45 to the Erntefest.
 
 ## How it works
 

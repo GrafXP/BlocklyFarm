@@ -94,6 +94,69 @@ test("the Werkstatt sells Wiederholen, and the loop appears in the toolbox", asy
   expect(await hay(page)).toBe(5);
 });
 
+test("while the Werkstatt is open the garden waits, then it goes on", async ({ page }) => {
+  await play(page);
+  await page.evaluate(() =>
+    window.game.load({
+      blocks: {
+        languageVersion: 0,
+        blocks: [{ type: "farm_start", id: "s", x: 20, y: 20, next: { block: { type: "farm_forever", id: "f", inputs: { DO: { block: { type: "farm_move", id: "m", fields: { DIR: "right" } } } } } } }],
+      },
+    }),
+  );
+  await press(page, page.locator(".run-button"));
+  await expect.poll(() => page.evaluate(() => window.game.farm.robot.x)).toBeGreaterThan(0);
+  const garden = () => page.evaluate(() => JSON.stringify([window.game.farm.toJSON(), window.game.farm.action]));
+  await press(page, page.locator(".shop-button"));
+  await expect(page.locator(".modal-shop")).toBeVisible();
+  const before = await garden();
+  await page.waitForTimeout(1500);
+  expect(await garden()).toBe(before);
+  await press(page, page.getByRole("button", { name: "Schließen" }));
+  await expect(page.locator(".run-button")).toHaveText("⏹ Stopp"); // das Programm läuft noch
+  await expect.poll(garden).not.toBe(before);
+});
+
+test("faster speeds come from the Werkstatt, and the choice stays", async ({ page }) => {
+  await page.addInitScript(() => localStorage.getItem("pips-garten:speed") ?? localStorage.setItem("pips-garten:speed", "8")); // vom vorigen Garten
+  await play(page);
+  const menu = page.getByRole("combobox", { name: "Tempo" });
+  const options = menu.locator("option");
+  await expect(menu).toHaveValue("1");
+  await expect(options).toHaveText(["🐢 0,5×", "🚶 1×", "🔒 2×", "🔒 4×", "🔒 8×"]);
+  expect(await options.evaluateAll((list) => list.map((o) => o.disabled))).toEqual([false, false, true, true, true]);
+
+  await page.evaluate(() => {
+    window.game.give({ hay: 9000, wood: 9000, carrot: 9000, strawberry: 9000, mushroom: 9000 });
+    for (const id of ["repeat", "trees", "forever", "speed1"]) window.game.buy(id);
+  });
+  await press(page, page.locator(".offer", { hasText: "Hasen-Tempo" }).getByRole("button", { name: "Kaufen" }));
+  await expect(page.locator(".bought")).toContainText("Hasen-Tempo");
+  await press(page, page.getByRole("button", { name: "Schließen" }));
+  await expect(menu).toHaveValue("2");
+  await expect(options).toHaveText(["🐢 0,5×", "🚶 1×", "🐇 2×", "🔒 4×", "🔒 8×"]);
+
+  await page.evaluate(() => {
+    for (const id of ["ifs", "carrots", "speed2", "tempo4", "sensors", "water", "strawberries", "coords", "mushrooms", "speed3", "tempo8"]) window.game.buy(id);
+  });
+  await press(page, page.getByRole("button", { name: "Schließen" }));
+  await expect(options).toHaveText(["🐢 0,5×", "🚶 1×", "🐇 2×", "🐎 4×", "🐆 8×"]);
+  await menu.selectOption("4");
+  await menu.selectOption("8");
+  // Spielzeit pro echter Sekunde. Nicht genau 8: ein langsames Bild zählt höchstens 0,1 s.
+  const pace = await page.evaluate(async () => {
+    const real = performance.now();
+    const game = window.game.farm.s.time;
+    await new Promise((done) => setTimeout(done, 1500));
+    return ((window.game.farm.s.time - game) * 1000) / (performance.now() - real);
+  });
+  expect(pace).toBeGreaterThan(2.2);
+  expect(pace).toBeLessThan(9);
+  await page.reload();
+  await play(page);
+  await expect(menu).toHaveValue("8");
+});
+
 test("the garden and the program are still there after reloading", async ({ page }) => {
   await play(page);
   await page.evaluate(() => {
